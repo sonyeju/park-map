@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>가치가 — 함께 가는 전국 공원 지도</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23065f46'/%3E%3Cstop offset='55%25' stop-color='%230d9488'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M12 46c8-6 32-6 40 0' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' opacity='.95'/%3E%3Ccircle cx='24' cy='21' r='5' fill='%23ffffff'/%3E%3Cpath d='M24 27v9h7l4 6' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='38' r='7.5' fill='none' stroke='%23ffffff' stroke-width='3.8'/%3E%3Ccircle cx='42' cy='22' r='4.6' fill='%23fde68a'/%3E%3Cpath d='M42 28c0 5-2 9-2 12' fill='none' stroke='%23fde68a' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='49' cy='30' r='3.1' fill='%23a7f3d0'/%3E%3Cpath d='M49 34v6' fill='none' stroke='%23a7f3d0' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="사회적 약자도 같이 가는 공원 지도 '가치가' — 휠체어 이용자·노약자·아동 관점 체크리스트(76문항)를 10점 기준으로 환산해 전국 공원 평가를 한눈에 보여줍니다."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Fullscreen Map -->
+      <div id="map" class="map-tiles-soft" aria-label="전국 공원 접근성 평가 지도"></div>
+
+      <!-- Offline / Tile Fallback -->
+      <div id="mapFallback" class="map-fallback">
+        <p style="font-weight:800;font-size:15px;margin-bottom:6px;">지도 타일을 불러오지 못했습니다</p>
+        <p style="font-size:12.5px;color:#64748b;line-height:1.5;">
+          인터넷 연결을 확인한 뒤 새로고침 해주세요. 왼쪽 목록에서 모든 공원 평가를 바로 확인할 수 있습니다.
+        </p>
+      </div>
+
+      <!-- Left Sidebar (Desktop) / Bottom Sheet (Mobile) -->
+      <aside id="sidebar" class="sidebar" aria-label="공원 검색 및 목록">
+        <div class="sidebar-header">
+          <div class="brand-row">
+            <div class="brand">
+              <div class="brand-logo" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+                  <path d="M10 47c9-6.5 35-6.5 44 0" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" opacity="0.95" />
+                  <circle cx="24" cy="20" r="5" fill="#FFFFFF" />
+                  <path d="M24 27v9h7.5l4.2 6.2" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="20.5" cy="38.5" r="7.5" stroke="#FFFFFF" stroke-width="3.8" />
+                  <circle cx="42" cy="21" r="4.6" fill="#FDE68A" />
+                  <path d="M42 27.5c0 4.8-1.6 8.5-1.6 12" stroke="#FDE68A" stroke-width="4.2" stroke-linecap="round" />
+                  <circle cx="50.5" cy="29.5" r="3.2" fill="#A7F3D0" />
+                  <path d="M50.5 34v5.5" stroke="#A7F3D0" stroke-width="3.4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div>
+                <div class="brand-title-row">
+                  <h1 class="brand-title">
+                    <span class="brand-word-main">가치</span><span class="brand-word-accent">가</span><span class="brand-dot" aria-hidden="true"></span>
+                  </h1>
+                  <span class="brand-chip">함께 공원맵</span>
+                </div>
+                <p class="brand-sub">사회적 약자와 함께 누리는 전국 공원 지도</p>
+              </div>
+            </div>
+            <button id="mobileToggleBtn" class="mobile-collapse-btn" type="button" aria-label="목록 펼치기/접기">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m18 15-6-6-6 6" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </span>
+            <input
+              id="searchInput"
+              class="search-input"
+              type="search"
+              placeholder="공원명, 지역, 키워드 검색 (예: 울산, 데크, 놀이터)"
+              autocomplete="off"
+            />
+            <button id="searchClear" class="search-clear" type="button" aria-label="검색어 지우기">×</button>
+          </div>
+
+          <button id="nearestBtn" class="nearest-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="3 11 22 2 13 21 11 13 3 11" />
+            </svg>
+            <span>내 주변 가까운 공원 바로 찾기</span>
+          </button>
+
+          <div class="tier-filters" role="group" aria-label="점수 구간 필터">
+            <button class="tier-btn is-active" type="button" data-tier="all">전체</button>
+            <button class="tier-btn" type="button" data-tier="excellent">
+              <span class="tier-dot" style="background:#047857;"></span>8.5+
+            </button>
+            <button class="tier-btn" type="button" data-tier="good">
+              <span class="tier-dot" style="background:#15803d;"></span>7.0+
+            </button>
+            <button class="tier-btn" type="button" data-tier="caution">
+              <span class="tier-dot" style="background:#be123c;"></span>주의
+            </button>
+          </div>
+        </div>
+
+        <div class="list-meta">
+          <span id="resultCount"><strong>0</strong>개 공원 표시 중</span>
+          <button id="sortToggle" class="sort-toggle" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 16 4 4 4-4" />
+              <path d="M7 20V4" />
+              <path d="m21 8-4-4-4 4" />
+              <path d="M17 4v16" />
+            </svg>
+            <span id="sortLabel">점수 높은 순</span>
+          </button>
+        </div>
+
+        <div id="parkList" class="park-list" role="list"></div>
+      </aside>
+
+      <!-- Top Floating HUD -->
+      <div class="top-hud">
+        <div class="hud-row">
+          <div class="mode-switcher" role="tablist" aria-label="평가 기준 대상 선택">
+            <button class="mode-btn is-active" type="button" role="tab" aria-selected="true" data-mode="overall">
+              종합
+            </button>
+            <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="wheelchair">
+              휠체어
+            </button>
+            <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="elderly">
+              노인
+            </button>
+            <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="children">
+              아동
+            </button>
+          </div>
+
+          <div class="hud-actions">
+            <button id="tileToggleBtn" class="icon-pill-btn" type="button" title="지도 스타일 전환">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+                <line x1="8" y1="2" x2="8" y2="18" />
+                <line x1="16" y1="6" x2="16" y2="22" />
+              </svg>
+              <span id="tileToggleLabel">Esri 지도</span>
+            </button>
+            <button id="aboutBtn" class="icon-pill-btn" type="button" title="평가 기준 안내">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              <span>평가 기준</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="regionStrip" class="chip-strip" role="group" aria-label="지역 빠른 이동"></div>
+      </div>
+
+      <!-- Score Legend -->
+      <div class="map-legend" aria-label="점수 범례">
+        <span class="legend-item"><span class="legend-dot" style="background:#047857;"></span>8.5~10 매우 우수</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#15803d;"></span>7.0~8.4 우수</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#b45309;"></span>5.5~6.9 보통</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#be123c;"></span>5.4 이하 주의</span>
+      </div>
+
+      <!-- Park Detail Drawer -->
+      <section id="detailDrawer" class="detail-drawer" aria-label="공원 평가 상세">
+        <div id="detailHead" class="detail-head">
+          <button id="detailClose" class="detail-close" type="button" aria-label="상세 창 닫기">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+          <div id="detailBadges" class="detail-badges"></div>
+          <h2 id="detailTitle" class="detail-title"></h2>
+          <p id="detailAddress" class="detail-address"></p>
+          <div class="detail-score-hero">
+            <div class="hero-number-wrap">
+              <span id="detailHeroScore" class="hero-number">0.0</span>
+              <span class="hero-denom">/ 10점</span>
+            </div>
+            <span id="detailHeroTier" class="hero-tier"></span>
+          </div>
+        </div>
+
+        <div id="detailGroupScores" class="group-scores-grid"></div>
+
+        <div class="detail-scroll">
+          <div>
+            <h3 class="eval-block-title">종합 평가</h3>
+            <p id="detailSummary" class="eval-summary"></p>
+          </div>
+
+          <div>
+            <h3 class="eval-block-title">잘 갖춰진 점</h3>
+            <ul id="detailStrengths" class="eval-list"></ul>
+          </div>
+
+          <div>
+            <h3 class="eval-block-title">이용 시 주의할 점</h3>
+            <ul id="detailCautions" class="eval-list"></ul>
+          </div>
+
+          <div class="tip-box">
+            <strong>추천 이용 팁</strong>
+            <span id="detailTip"></span>
+          </div>
+
+          <div id="detailTags" class="tag-row"></div>
+
+          <div id="detailSources" class="source-box"></div>
+        </div>
+
+        <div class="detail-actions">
+          <a id="kakaoNavBtn" class="nav-link-btn nav-kakao" href="#" target="_blank" rel="noopener noreferrer">
+            카카오맵 길찾기
+          </a>
+          <a id="naverNavBtn" class="nav-link-btn nav-naver" href="#" target="_blank" rel="noopener noreferrer">
+            네이버지도 길찾기
+          </a>
+        </div>
+      </section>
+
+      <!-- About / Methodology Modal -->
+      <div id="aboutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h2 id="aboutTitle" class="modal-title">가치가 평가 기준 안내</h2>
+            <button id="aboutClose" class="modal-close" type="button" aria-label="창 닫기">×</button>
+          </div>
+          <div class="modal-body">
+            <p>
+              <strong>가치가</strong>는 휠체어 이용자·노약자·아동 등 사회적 약자도
+              함께 공원을 이용하자는 <strong>‘가치’</strong>를 담은 전국 공원 평가 지도입니다.
+            </p>
+
+            <div class="modal-box">
+              <h4>기반 연구</h4>
+              <p>
+                「사회적 약자 계층을 고려한 공원 환경 평가 체크리스트의 제작: 휠체어 이용자, 노약자, 아동을 중심으로」
+                <br />
+                <span style="font-size:12px;color:#64748b;">
+                  OO대학교병원 임상연구심의위원회(IRB) 승인: NON2026-008
+                </span>
+              </p>
+            </div>
+
+            <div class="modal-box">
+              <h4>내부 채점 및 10점 환산 방식</h4>
+              <p>
+                원논문 부록의 <strong>5개 영역</strong>(접근성·이동성·안전성·편의성·정보 및 안내 체계) ×
+                <strong>3개 집단</strong>(휠체어 32문항 · 노인 28문항 · 아동 16문항, 총 76문항)을
+                공개 자료 기반으로 내부 채점(○=1, △=0.5, ×=0)한 뒤 <strong>10점 기준으로 환산</strong>해 표시합니다.
+              </p>
+              <div class="formula-pill">환산 점수 = (획득 총점 ÷ 만점 문항 수) × 10</div>
+              <p style="margin-top:8px;font-size:12px;color:#64748b;">
+                상단 탭에서 <strong>종합 · 휠체어 · 노인 · 아동</strong>을 전환하면 각 대상별 환산 점수로 지도와 순위가 즉시 바뀝니다.
+              </p>
+            </div>
+
+            <div class="modal-box">
+              <h4>데이터 출처 및 유의사항</h4>
+              <p style="font-size:12.6px;">
+                한국관광공사 <em>열린관광 모두의 여행</em>, 서울다누림관광, 부산 무장애 관광(휠부산),
+                각 지자체 공원 안내, 보도자료 및 모니터링 자료를 종합해 산출했습니다.
+                <br /><br />
+                온라인 공개 자료만으로 확인이 어려운 세부 현장 항목(조명 조도, 비상벨 작동, 청소 주기, 신호 시간 등)은
+                기본 공공시설 기준을 고려해 <strong>중립값(0.5점)</strong> 중심으로 반영하고, 실제로 확인된 물리적 장벽 위주로
+                감점해 과도한 저평가를 방지했습니다. 다만 <strong>실제 현장 실사 점수와는 차이가 있을 수 있습니다.</strong>
+                <br /><br />
+                연구팀의 <strong>1·2·3차 현장 조사 대상지 9곳</strong>(울산 선암호수·태화근린·굴화강변·물내음·남산근린, 대구 수성못, 창원 용지호수·장미공원, 구미 금오산)은
+                <strong>현장 조사 배지</strong>로 함께 표시되며 보고서 실사 결과를 반영했습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="./checklist-engine.js"></script>
+    <script src="./parks-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
